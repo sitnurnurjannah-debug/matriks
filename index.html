@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matriks Cinta — Gim Edukasi Operasi Aljabar pada Matriks</title>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            lab: {
+              950: '#050b1e',
+              900: '#0a1433',
+              800: '#102152',
+              700: '#173176',
+            },
+            cyanlab: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- MathJax v3 (tex-svg.js) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <!-- jsPDF & html2canvas untuk ekspor PDF/PNG -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    /* Wajib: menjaga rumus inline MathJax tidak turun baris */
+    mjx-container[jax="SVG"] {
+      display: inline-block !important;
+      vertical-align: middle;
+    }
+    mjx-container[jax="SVG"] > svg {
+      display: inline !important;
+      vertical-align: middle;
+    }
+
+    :root {
+      --font-scale: 1;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    body {
+      background-color: #050b1e;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.16), transparent 45%),
+        linear-gradient(to bottom, rgba(5, 11, 30, 0.92), rgba(5, 11, 30, 0.98));
+    }
+
+    .lab-grid {
+      background-size: 36px 36px;
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+    }
+
+    .glass-card {
+      background: rgba(10, 20, 51, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+    }
+
+    .neon-glow {
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.28), inset 0 0 12px rgba(34, 211, 238, 0.12);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2.2s infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    .matrix-bracket-left {
+      border-left: 3px solid #22d3ee;
+      border-top: 3px solid #22d3ee;
+      border-bottom: 3px solid #22d3ee;
+      border-top-left-radius: 8px;
+      border-bottom-left-radius: 8px;
+    }
+
+    .matrix-bracket-right {
+      border-right: 3px solid #22d3ee;
+      border-top: 3px solid #22d3ee;
+      border-bottom: 3px solid #22d3ee;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #071029;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(34, 211, 238, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="lab-grid min-h-screen flex flex-col selection:bg-cyan-400/30 selection:text-cyan-200">
+
+  <!-- ==================== 1. SPLASH SCREEN ==================== -->
+  <section id="screen-splash" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 bg-lab-950 transition-opacity duration-500">
+    <div class="relative flex items-center justify-center mb-6">
+      <div class="absolute w-32 h-32 rounded-full border-2 border-cyan-400/50 pulse-ring"></div>
+      <div class="w-28 h-28 rounded-3xl glass-card neon-glow flex items-center justify-center p-3 overflow-hidden">
+        <img
+          src="https://iili.io/RzKmHBby.png"
+          alt="Logo MA Al-Islam Telaga Biru"
+          class="w-full h-full object-contain"
+          onerror="this.style.display='none'; document.getElementById('splash-logo-fallback').classList.remove('hidden');"
+        />
+        <div id="splash-logo-fallback" class="hidden flex flex-col items-center justify-center text-cyan-300">
+          <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span class="text-[10px] font-bold mt-1">MA-TB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center max-w-md">
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 mb-3">
+        Laboratorium Numerasi KBC
+      </span>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+        Matriks Cinta
+      </h1>
+      <p class="text-cyan-300/90 text-sm sm:text-base font-medium mt-1">
+        MA Al-Islam Telaga Biru • Kab. Gorontalo
+      </p>
+    </div>
+
+    <div class="w-64 sm:w-80 mt-8">
+      <div class="h-2.5 w-full rounded-full bg-lab-800 overflow-hidden border border-cyan-400/20">
+        <div id="splash-progress" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-teal-300 transition-all duration-300 rounded-full"></div>
+      </div>
+      <p id="splash-status" class="text-center text-xs text-slate-400 mt-2.5">Menyiapkan ruang ekspedisi...</p>
+    </div>
+  </section>
+
+  <!-- ==================== GLOBAL HEADER (MUNCUL SETELAH SPLASH) ==================== -->
+  <header id="global-header" class="hidden sticky top-0 z-30 glass-card border-b border-cyan-400/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="goToScreen('menu')" class="flex items-center gap-2 text-left group min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-display font-bold text-sm shrink-0 shadow-lg shadow-cyan-500/20">
+            M
+          </span>
+          <div class="truncate">
+            <p class="font-display font-bold text-sm sm:text-base text-white truncate group-hover:text-cyan-300 transition">
+              Matriks Cinta
+            </p>
+            <p id="header-student-badge" class="text-[11px] text-cyan-300/80 truncate">
+              Fase F • Kelas XI
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Panel Fitur Global Wajib -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Font Size Controls -->
+        <div class="hidden sm:flex items-center bg-lab-900/90 border border-cyan-400/25 rounded-xl p-0.5">
+          <button onclick="adjustFontSize(-0.08)" title="Perkecil Font" class="px-2 py-1.5 text-xs font-bold text-slate-200 hover:text-cyan-300 rounded-lg transition">A-</button>
+          <button onclick="resetFontSize()" title="Ukuran Normal" class="px-1.5 py-1.5 text-[11px] text-slate-400 hover:text-cyan-300 rounded-lg transition">A</button>
+          <button onclick="adjustFontSize(0.08)" title="Perbesar Font" class="px-2 py-1.5 text-xs font-bold text-slate-200 hover:text-cyan-300 rounded-lg transition">A+</button>
+        </div>
+
+        <!-- Audio Volume Popover Trigger -->
+        <button onclick="toggleModal('modal-audio', true)" title="Pengaturan Audio" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-lab-900/90 border border-cyan-400/25 text-cyan-300 hover:bg-cyan-500/15 transition flex items-center gap-1.5">
+          <svg id="header-audio-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span id="header-volume-label" class="hidden md:inline text-xs font-medium">70%</span>
+        </button>
+
+        <!-- Progres & PDF -->
+        <button onclick="openProgressModal()" title="Progres Belajar & Ekspor PDF" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-lab-900/90 border border-cyan-400/25 text-indigo-200 hover:bg-indigo-500/20 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3v18h18"/>
+            <path d="M18 17V9"/>
+            <path d="M13 17V5"/>
+            <path d="M8 17v-3"/>
+          </svg>
+          <span class="hidden md:inline text-xs font-medium">Progres</span>
+        </button>
+
+        <!-- Sertifikat -->
+        <button onclick="openCertificateModal()" title="Sertifikat Penyelesaian" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-lab-900/90 border border-amber-400/30 text-amber-300 hover:bg-amber-500/15 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="6"/>
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+          </svg>
+          <span class="hidden lg:inline text-xs font-medium">Sertifikat</span>
+        </button>
+
+        <!-- Reset Progres -->
+        <button onclick="toggleModal('modal-reset', true)" title="Reset Progres Belajar" class="p-2 rounded-xl bg-lab-900/90 border border-rose-400/30 text-rose-300 hover:bg-rose-500/15 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 2. COVER APLIKASI ==================== -->
+    <section id="screen-cover" class="hidden relative min-h-[78vh] flex flex-col justify-between rounded-3xl glass-card neon-glow p-5 sm:p-10 overflow-hidden">
+      <!-- Tombol Lingkaran Pojok Kanan Atas -->
+      <div class="flex items-center justify-between gap-4 z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-lab-900/90 border border-cyan-400/30 p-1.5 flex items-center justify-center overflow-hidden">
+            <img
+              src="https://iili.io/RzKmHBby.png"
+              alt="Logo MA Al-Islam Telaga Biru"
+              class="w-full h-full object-contain"
+              onerror="this.style.display='none'; document.getElementById('cover-logo-fallback').classList.remove('hidden');"
+            />
+            <span id="cover-logo-fallback" class="hidden text-xs font-bold text-cyan-300">MA-TB</span>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-widest text-cyan-300 font-semibold">Madrasah Aliyah</p>
+            <p class="text-sm sm:text-base font-bold text-white">MA Al-Islam Telaga Biru</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <!-- Tombol Informasi (i) -->
+          <button
+            onclick="toggleModal('modal-info', true)"
+            aria-label="Informasi Pembelajaran"
+            title="Informasi Pembelajaran"
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-lab-900/90 border border-cyan-400/40 text-cyan-300 hover:bg-cyan-400 hover:text-lab-950 transition flex items-center justify-center shadow-lg shadow-cyan-500/15"
+          >
+            <span class="font-display font-bold text-lg">i</span>
+          </button>
+
+          <!-- Tombol Profil Pengembang (user) -->
+          <button
+            onclick="toggleModal('modal-developer', true)"
+            aria-label="Profil Pengembang"
+            title="Profil Pengembang"
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-lab-900/90 border border-indigo-400/50 text-indigo-200 hover:bg-indigo-500 hover:text-white transition flex items-center justify-center shadow-lg shadow-indigo-500/20"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Konten Tengah Cover -->
+      <div class="my-auto py-10 text-center max-w-3xl mx-auto z-10">
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/20 border border-cyan-400/30 text-cyan-200 text-xs sm:text-sm font-medium mb-5">
+          <span>Fase F / Kelas XI</span>
+          <span class="text-cyan-400">•</span>
+          <span>Matematika</span>
+          <span class="text-cyan-400">•</span>
+          <span>Kurikulum Berbasis Cinta</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
+          Operasi Aljabar pada <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-300">Matriks</span>
+        </h1>
+
+        <p class="mt-4 text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          Gim Peta Petualangan Laboratorium Numerasi untuk memahami syarat ordo serta menghitung penjumlahan dan pengurangan matriks secara hangat, visual, dan kontekstual.
+        </p>
+
+        <!-- Tombol Mulai Belajar Menonjol -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            onclick="goToScreen('identity')"
+            class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 text-lab-950 font-display font-bold text-base sm:text-lg shadow-xl shadow-cyan-500/30 hover:scale-[1.02] active:scale-[0.99] transition flex items-center justify-center gap-2.5"
+          >
+            <span>Mulai Belajar</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Info Singkat Cover -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left z-10">
+        <div class="rounded-2xl bg-lab-900/75 border border-cyan-400/15 p-3.5">
+          <p class="text-xs text-cyan-300 font-semibold">4 Pos Petualangan</p>
+          <p class="text-xs text-slate-300 mt-0.5">Konteks lokal Gorontalo & Telaga Biru</p>
+        </div>
+        <div class="rounded-2xl bg-lab-900/75 border border-cyan-400/15 p-3.5">
+          <p class="text-xs text-cyan-300 font-semibold">Scaffolding Bertahap</p>
+          <p class="text-xs text-slate-300 mt-0.5">Petunjuk ramah tanpa menghakimi</p>
+        </div>
+        <div class="rounded-2xl bg-lab-900/75 border border-cyan-400/15 p-3.5">
+          <p class="text-xs text-cyan-300 font-semibold">Progres & Sertifikat</p>
+          <p class="text-xs text-slate-300 mt-0.5">Simpan otomatis & ekspor PDF/PNG</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. FORM IDENTITAS SISWA ==================== -->
+    <section id="screen-identity" class="hidden max-w-xl mx-auto">
+      <div class="rounded-3xl glass-card neon-glow p-6 sm:p-8">
+        <button onclick="goToScreen('cover')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-cyan-300 hover:text-white mb-5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          Kembali ke Cover
+        </button>
+
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 mb-2">
+          Langkah 1 • Identitas Penjelajah
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Kenalan Dulu, Yuk!</h2>
+        <p class="text-sm text-slate-300 mt-1.5">
+          Data kamu tersimpan otomatis di perangkat ini sehingga progres ekspedisi tetap aman meski halaman ditutup.
+        </p>
+
+        <form id="identity-form" onsubmit="handleIdentitySubmit(event)" class="mt-6 space-y-4">
+          <div>
+            <label for="input-nama" class="block text-sm font-medium text-cyan-200 mb-1.5">Nama Lengkap</label>
+            <input
+              id="input-nama"
+              type="text"
+              required
+              placeholder="Contoh: Rahmawati Yusuf"
+              class="w-full px-4 py-3 rounded-xl bg-lab-900/90 border border-cyan-400/30 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition"
+            />
+          </div>
+
+          <div>
+            <label for="input-kelas" class="block text-sm font-medium text-cyan-200 mb-1.5">Kelas / Rombel</label>
+            <input
+              id="input-kelas"
+              type="text"
+              required
+              placeholder="Contoh: XI IPA 1 / Fase F"
+              class="w-full px-4 py-3 rounded-xl bg-lab-900/90 border border-cyan-400/30 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition"
+            />
+          </div>
+
+          <div id="identity-error" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3.5 py-2.5"></div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-lab-950 font-display font-bold text-base shadow-lg shadow-cyan-500/25 hover:brightness-105 transition"
+          >
+            Lanjutkan ke Sambutan
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SELAMAT DATANG & PETUNJUK ==================== -->
+    <section id="screen-welcome" class="hidden max-w-4xl mx-auto">
+      <div class="rounded-3xl glass-card neon-glow p-6 sm:p-9">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cyan-400/20 pb-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/15 text-teal-300 border border-teal-400/30 mb-2">
+              Salam Hangat KBC
+            </span>
+            <h2 id="welcome-greeting" class="font-display text-2xl sm:text-4xl font-bold text-white">
+              Ahlan wa Sahlan!
+            </h2>
+            <p id="welcome-sub" class="text-sm sm:text-base text-cyan-200/90 mt-1">
+              Siap menjelajahi operasi matriks bersama MA Al-Islam Telaga Biru?
+            </p>
+          </div>
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400/20 to-indigo-500/20 border border-cyan-400/30 flex items-center justify-center text-3xl float-slow shrink-0">
+            🔭
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+          <div class="rounded-2xl bg-lab-900/80 border border-cyan-400/20 p-4">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center mb-3">1</div>
+            <h3 class="font-semibold text-white text-sm sm:text-base">Pilih Avatar & Cerita</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Pilih karakter penjelajah lalu simak kisah lokal tentang pendataan panen jagung, air telaga, dan baksos madrasah.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-lab-900/80 border border-cyan-400/20 p-4">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center mb-3">2</div>
+            <h3 class="font-semibold text-white text-sm sm:text-base">Taklukkan 4 Pos Peta</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Uji pemahaman syarat ordo, penjumlahan, pengurangan, hingga kombinasi operasi matriks dengan bantuan 3 tingkat petunjuk.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-lab-900/80 border border-cyan-400/20 p-4">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center mb-3">3</div>
+            <h3 class="font-semibold text-white text-sm sm:text-base">Raih Sertifikat KBC</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Tidak perlu takut salah—setiap percobaan melatih nalar. Selesaikan semua pos untuk mengunduh sertifikat PDF/PNG.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-7 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <button onclick="goToScreen('identity')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-lab-900 border border-cyan-400/30 text-slate-200 hover:text-cyan-300 text-sm font-medium transition">
+            Ubah Identitas
+          </button>
+          <button onclick="goToScreen('menu')" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-lab-950 font-display font-bold text-base shadow-lg shadow-cyan-500/25 hover:brightness-105 transition">
+            Masuk ke Menu Utama Gim
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MENU UTAMA GIM EDUKASI (PETA PETUALANGAN) ==================== -->
+    <section id="screen-menu" class="hidden space-y-6">
+      <!-- Baris Atas: Pemilihan Karakter & Avatar + Papan Skor -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Pemilihan Karakter / Avatar -->
+        <div class="lg:col-span-2 rounded-3xl glass-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Karakter Penjelajah</span>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Pilih Avatar Kamu</h2>
+            </div>
+            <button onclick="replayStoryIntro()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 hover:bg-cyan-500/25 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <span>🎬</span> Putar Ulang Cerita Lokal
+            </button>
+          </div>
+
+          <div id="avatar-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- Papan Skor & Status Nyawa -->
+        <div class="rounded-3xl glass-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">Papan Ekspedisi</span>
+            <h3 class="font-display text-xl font-bold text-white mt-0.5">Statistik & Nyawa</h3>
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div class="rounded-2xl bg-lab-900/90 border border-cyan-400/20 p-3">
+                <p class="text-[11px] text-slate-400">Total Poin</p>
+                <p id="stat-score" class="font-display text-2xl font-bold text-cyan-300">0</p>
+              </div>
+              <div class="rounded-2xl bg-lab-900/90 border border-rose-400/20 p-3">
+                <p class="text-[11px] text-slate-400">Nyawa Cinta</p>
+                <p id="stat-lives" class="font-display text-2xl font-bold text-rose-300">❤️❤️❤️</p>
+              </div>
+              <div class="rounded-2xl bg-lab-900/90 border border-indigo-400/20 p-3">
+                <p class="text-[11px] text-slate-400">Pos Selesai</p>
+                <p id="stat-completed" class="font-display text-xl font-bold text-white">0 / 4</p>
+              </div>
+              <div class="rounded-2xl bg-lab-900/90 border border-emerald-400/20 p-3">
+                <p class="text-[11px] text-slate-400">Akurasi</p>
+                <p id="stat-accuracy" class="font-display text-xl font-bold text-emerald-300">0%</p>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-open-cert-menu" onclick="openCertificateModal()" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-lab-950 font-display font-bold text-sm hover:brightness-105 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Lihat & Unduh Sertifikat
+          </button>
+        </div>
+      </div>
+
+      <!-- Cerita Pengantar Kontekstual Lokal (Beranimasi) -->
+      <div id="story-banner" class="rounded-3xl bg-gradient-to-r from-indigo-950/90 via-lab-900/95 to-cyan-950/90 border border-cyan-400/35 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div id="story-avatar-badge" class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-2xl shrink-0">
+              🧭
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Kisah Kontekstual Telaga Biru • Gorontalo</p>
+              <p id="story-animated-text" class="text-sm sm:text-base text-slate-100 mt-1 leading-relaxed min-h-[3.2rem]"></p>
+            </div>
+          </div>
+          <button onclick="skipStoryAnimation()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-cyan-200 shrink-0 transition">
+            Tampilkan Penuh
+          </button>
+        </div>
+      </div>
+
+      <!-- Peta Petualangan (SVG + Pos Interaktif) -->
+      <div class="rounded-3xl glass-card neon-glow p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Peta Ekspedisi</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Pos Tantangan Matriks</h2>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">● Selesai</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">● Terbuka</span>
+          </div>
+        </div>
+
+        <!-- Jalur Peta SVG -->
+        <div class="relative rounded-2xl bg-lab-950/80 border border-cyan-400/20 p-4 sm:p-6 overflow-hidden">
+          <svg class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 260" preserveAspectRatio="none">
+            <path
+              d="M 120 130 C 260 40, 310 220, 400 130 C 500 30, 560 220, 680 130 C 780 50, 840 190, 890 130"
+              fill="none"
+              stroke="rgba(34, 211, 238, 0.35)"
+              stroke-width="4"
+              stroke-dasharray="10 10"
+            />
+          </svg>
+
+          <div id="map-stations-grid" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ARENA TANTANGAN POS ==================== -->
+    <section id="screen-challenge" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="rounded-3xl glass-card neon-glow p-5 sm:p-8">
+        <!-- Header Pos -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-400/20 pb-4">
+          <button onclick="goToScreen('menu')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-lab-900 border border-cyan-400/30 text-cyan-200 hover:text-white text-xs sm:text-sm font-medium transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+            Kembali ke Peta
+          </button>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <span id="challenge-pos-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+              Pos 1
+            </span>
+            <span id="challenge-lives" class="text-sm sm:text-base">❤️❤️❤️</span>
+            <span id="challenge-score" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+              0 Poin
+            </span>
+          </div>
+        </div>
+
+        <!-- Konteks Soal & Rumus MathJax -->
+        <div class="mt-5">
+          <h2 id="challenge-title" class="font-display text-xl sm:text-2xl font-bold text-white"></h2>
+          <p id="challenge-context" class="text-sm sm:text-base text-slate-300 mt-1.5 leading-relaxed"></p>
+          <div id="challenge-question-area" class="mt-5"></div>
+        </div>
+
+        <!-- Area Jawaban Interaktif -->
+        <div id="challenge-answer-area" class="mt-6"></div>
+
+        <!-- Scaffolding / Petunjuk Bertahap -->
+        <div class="mt-6 rounded-2xl bg-lab-900/85 border border-amber-400/25 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <span>💡</span> Petunjuk Bertahap (Scaffolding)
+            </span>
+            <button id="btn-next-hint" onclick="revealNextHint()" class="px-3.5 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-xs font-semibold transition">
+              Buka Petunjuk (<span id="hint-counter">0/3</span>)
+            </button>
+          </div>
+          <ul id="hint-list" class="mt-3 space-y-2 text-xs sm:text-sm text-amber-100/90 list-disc list-inside"></ul>
+        </div>
+
+        <!-- Umpan Balik KBC -->
+        <div id="challenge-feedback" class="hidden mt-5 rounded-2xl p-4 border text-sm leading-relaxed"></div>
+
+        <!-- Navigasi Soal -->
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-check-answer" onclick="checkChallengeAnswer()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-lab-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/25 hover:brightness-105 transition">
+            Periksa Jawaban
+          </button>
+
+          <button id="btn-next-question" onclick="nextQuestionOrFinish()" class="hidden px-6 py-3 rounded-2xl bg-emerald-400 text-lab-950 font-display font-bold text-sm sm:text-base hover:bg-emerald-300 transition">
+            Lanjutkan
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Informasi Pembelajaran -->
+  <div id="modal-info" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl glass-card neon-glow p-6 sm:p-7 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-cyan-400/20 pb-3.5">
+        <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-sm font-bold">i</span>
+          Informasi Pembelajaran
+        </h3>
+        <button onclick="toggleModal('modal-info', false)" class="px-3 py-1.5 rounded-xl bg-lab-900 border border-cyan-400/30 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20">
+          Tutup
+        </button>
+      </div>
+      <div class="mt-4 space-y-4 text-sm text-slate-200">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl bg-lab-900/80 p-3 border border-cyan-400/15">
+            <p class="text-xs text-cyan-300">Mata Pelajaran</p>
+            <p class="font-semibold text-white">Matematika</p>
+          </div>
+          <div class="rounded-xl bg-lab-900/80 p-3 border border-cyan-400/15">
+            <p class="text-xs text-cyan-300">Fase / Kelas</p>
+            <p class="font-semibold text-white">Fase F / Kelas XI</p>
+          </div>
+          <div class="rounded-xl bg-lab-900/80 p-3 border border-cyan-400/15">
+            <p class="text-xs text-cyan-300">Topik / Materi Pokok</p>
+            <p class="font-semibold text-white">Operasi Aljabar pada Matriks</p>
+          </div>
+          <div class="rounded-xl bg-lab-900/80 p-3 border border-cyan-400/15">
+            <p class="text-xs text-cyan-300">Satuan Pendidikan</p>
+            <p class="font-semibold text-white">MA Al-Islam Telaga Biru</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-lab-900/80 p-4 border border-cyan-400/15">
+          <p class="font-semibold text-cyan-300 mb-1">Ringkasan Materi</p>
+          <p class="text-slate-300 leading-relaxed">
+            Dua matriks $A$ dan $B$ hanya dapat dijumlahkan atau dikurangkan apabila memiliki <strong>ordo yang sama</strong> ($m \times n$). Hasilnya adalah matriks berordo sama dengan elemen berupa jumlah atau selisih elemen-elemen yang seletak: $(A \pm B)_{ij} = a_{ij} \pm b_{ij}$.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-lab-900/80 p-4 border border-cyan-400/15">
+          <p class="font-semibold text-cyan-300 mb-2">Tujuan Pembelajaran</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-200">
+            <li>Peserta didik mampu menjelaskan syarat dua matriks dapat dijumlahkan atau dikurangkan (berordo sama).</li>
+            <li>Peserta didik mampu menghitung hasil operasi penjumlahan dan pengurangan matriks dengan tepat.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Profil Pengembang -->
+  <div id="modal-developer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl glass-card neon-glow p-6 sm:p-7">
+      <div class="flex items-center justify-between border-b border-cyan-400/20 pb-3.5">
+        <h3 class="font-display text-xl font-bold text-white">Profil Pengembang</h3>
+        <button onclick="toggleModal('modal-developer', false)" class="px-3 py-1.5 rounded-xl bg-lab-900 border border-cyan-400/30 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20">
+          Tutup
+        </button>
+      </div>
+      <div class="mt-5 flex flex-col items-center text-center">
+        <div class="w-28 h-28 rounded-full border-2 border-cyan-400 p-1 overflow-hidden bg-lab-900 shadow-lg shadow-cyan-500/20">
+          <img
+            src="https://iili.io/uBGJzqQh.png"
+            alt="Foto Siti Nurjannah, S.Pd"
+            class="w-full h-full object-cover rounded-full"
+            onerror="this.style.display='none'; document.getElementById('dev-photo-fallback').classList.remove('hidden');"
+          />
+          <div id="dev-photo-fallback" class="hidden w-full h-full rounded-full bg-indigo-900 flex items-center justify-center text-2xl font-display font-bold text-cyan-300">
+            SN
+          </div>
+        </div>
+        <h4 class="font-display text-xl font-bold text-white mt-4">Siti Nurjannah, S.Pd</h4>
+        <p class="text-sm text-cyan-300 font-medium mt-0.5">MA Al-Islam Telaga Biru</p>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+          Guru Matematika MA • Pengembang Media Digital Numerasi Inklusif
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Pengaturan Audio -->
+  <div id="modal-audio" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-card neon-glow p-6">
+      <div class="flex items-center justify-between border-b border-cyan-400/20 pb-3">
+        <h3 class="font-display text-lg font-bold text-white">Pengaturan Audio</h3>
+        <button onclick="toggleModal('modal-audio', false)" class="px-3 py-1 rounded-lg bg-lab-900 text-xs text-cyan-200 border border-cyan-400/30">Tutup</button>
+      </div>
+      <div class="mt-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-200">Volume Efek Suara</span>
+          <span id="audio-volume-text" class="text-sm font-bold text-cyan-300">70%</span>
+        </div>
+        <input
+          id="audio-volume-slider"
+          type="range"
+          min="0"
+          max="100"
+          value="70"
+          oninput="setAudioVolume(this.value)"
+          class="w-full accent-cyan-400 cursor-pointer"
+        />
+        <div class="flex gap-2">
+          <button onclick="toggleMute()" id="btn-mute-toggle" class="flex-1 py-2.5 rounded-xl bg-lab-900 border border-cyan-400/30 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/15 transition">
+            Mute / Unmute
+          </button>
+          <button onclick="playTone('success')" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/30 transition">
+            Tes Nada
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Progres Belajar & Ekspor PDF -->
+  <div id="modal-progress" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl glass-card neon-glow p-6 sm:p-7 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-cyan-400/20 pb-3.5">
+        <h3 class="font-display text-xl font-bold text-white">Progres Belajar Siswa</h3>
+        <button onclick="toggleModal('modal-progress', false)" class="px-3 py-1.5 rounded-xl bg-lab-900 border border-cyan-400/30 text-xs font-semibold text-cyan-200">Tutup</button>
+      </div>
+
+      <div id="progress-report-card" class="mt-4 rounded-2xl bg-slate-50 text-slate-900 p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Laporan Numerasi KBC • MA Al-Islam Telaga Biru</p>
+            <h4 id="prog-student-name" class="text-xl font-bold text-slate-900 mt-0.5">-</h4>
+            <p id="prog-student-class" class="text-xs text-slate-600">-</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500">Total Poin</p>
+            <p id="prog-score" class="text-2xl font-extrabold text-indigo-700">0</p>
+          </div>
+        </div>
+
+        <div id="prog-stations-list" class="space-y-2 text-sm"></div>
+
+        <!-- Form Refleksi & Kirim ke Google Spreadsheet -->
+        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="input-reflection" class="text-xs font-bold uppercase tracking-wider text-indigo-800">
+              Refleksi Belajar Siswa (KBC)
+            </label>
+            <span id="prog-duration-badge" class="text-xs font-semibold text-slate-600">Waktu: 00:00</span>
+          </div>
+          <textarea
+            id="input-reflection"
+            rows="3"
+            placeholder="Tuliskan hal baru yang kamu pahami tentang operasi matriks, bagian paling menantang, dan perasaanmu hari ini..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600"
+          ></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="sync-status-msg" class="text-xs text-slate-600">Belum dikirim ke database kelas.</span>
+            <button
+              type="button"
+              onclick="submitReflectionAndSave()"
+              class="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs sm:text-sm font-bold hover:bg-indigo-800 transition"
+            >
+              Simpan & Kirim Refleksi
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-end gap-3">
+        <button onclick="exportProgressPDF()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-lab-950 font-display font-bold text-sm hover:brightness-105 transition">
+          Unduh Laporan PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Sertifikat Penyelesaian (PDF & PNG) -->
+  <div id="modal-certificate" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl rounded-3xl glass-card neon-glow p-5 sm:p-7 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-amber-400/25 pb-3.5 mb-4">
+        <h3 class="font-display text-xl font-bold text-amber-300">Sertifikat Penyelesaian Ekspedisi</h3>
+        <button onclick="toggleModal('modal-certificate', false)" class="px-3 py-1.5 rounded-xl bg-lab-900 border border-cyan-400/30 text-xs font-semibold text-cyan-200">Tutup</button>
+      </div>
+
+      <div id="cert-locked-msg" class="hidden rounded-2xl bg-lab-900/90 border border-amber-400/30 p-6 text-center">
+        <p class="text-lg font-bold text-white">Sertifikat Terkunci Sementara</p>
+        <p class="text-sm text-slate-300 mt-1.5">
+          Selesaikan seluruh 4 Pos Tantangan Matriks terlebih dahulu untuk membuka Sertifikat Penghargaan KBC.
+        </p>
+      </div>
+
+      <div id="certificate-canvas-area" class="rounded-2xl bg-gradient-to-br from-slate-50 via-cyan-50 to-indigo-50 text-slate-900 p-6 sm:p-9 border-8 border-double border-indigo-900 relative overflow-hidden">
+        <div class="text-center space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-indigo-800">Sertifikat Penghargaan Numerasi KBC</p>
+          <h4 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900">MA Al-Islam Telaga Biru</h4>
+          <p class="text-xs sm:text-sm text-slate-600">Diberikan dengan penuh cinta dan apresiasi kepada:</p>
+          <p id="cert-student-name" class="font-display text-2xl sm:text-3xl font-bold text-indigo-900 pt-2 border-b-2 border-cyan-600 inline-block px-6 pb-1">-</p>
+          <p id="cert-student-class" class="text-sm font-medium text-slate-700">-</p>
+          <p class="text-xs sm:text-sm text-slate-700 max-w-xl mx-auto pt-2 leading-relaxed">
+            Atas keberhasilannya menyelesaikan seluruh misi <strong>Operasi Aljabar pada Matriks</strong> (Fase F / Kelas XI) dengan performa:
+          </p>
+          <div class="flex flex-wrap justify-center gap-4 pt-3 text-xs sm:text-sm font-bold text-slate-900">
+            <span class="px-3.5 py-1.5 rounded-full bg-indigo-100 border border-indigo-300">Skor: <span id="cert-score">0</span></span>
+            <span class="px-3.5 py-1.5 rounded-full bg-cyan-100 border border-cyan-300">Akurasi: <span id="cert-accuracy">0%</span></span>
+            <span class="px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300">Tanggal: <span id="cert-date">-</span></span>
+          </div>
+          <div class="pt-6 flex items-end justify-between text-xs text-slate-700">
+            <div class="text-left">
+              <p class="font-semibold">Guru Pengembang,</p>
+              <p class="font-bold text-slate-900 mt-4">Siti Nurjannah, S.Pd</p>
+            </div>
+            <div class="text-right">
+              <p class="font-semibold">Kabupaten Gorontalo</p>
+              <p class="text-slate-500 mt-4">Matriks Cinta • KBC</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cert-actions" class="mt-5 flex flex-wrap items-center justify-end gap-3">
+        <button onclick="openProgressModal()" class="px-4 py-2.5 rounded-xl bg-lab-900 border border-cyan-400/35 text-cyan-200 font-display font-bold text-sm hover:bg-cyan-500/15 transition">
+          Isi / Kirim Refleksi
+        </button>
+        <button onclick="downloadCertificate('png')" class="px-5 py-2.5 rounded-xl bg-cyan-400 text-lab-950 font-display font-bold text-sm hover:bg-cyan-300 transition">
+          Unduh PNG
+        </button>
+        <button onclick="downloadCertificate('pdf')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-lab-950 font-display font-bold text-sm hover:brightness-105 transition">
+          Unduh PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Konfirmasi Reset Progres (Tanpa confirm()) -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl glass-card border border-rose-400/40 p-6">
+      <h3 class="font-display text-xl font-bold text-rose-300">Reset Progres Belajar?</h3>
+      <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+        Tindakan ini akan menghapus skor, status pos, dan nyawa yang tersimpan di perangkat ini. Identitas siswa tetap dapat diisi ulang.
+      </p>
+      <div class="mt-5 flex justify-end gap-3">
+        <button onclick="toggleModal('modal-reset', false)" class="px-4 py-2 rounded-xl bg-lab-900 border border-slate-600 text-sm text-slate-200 hover:bg-slate-800">
+          Batal
+        </button>
+        <button onclick="confirmResetProgress()" class="px-5 py-2 rounded-xl bg-rose-500 text-white font-semibold text-sm hover:bg-rose-400 transition">
+          Ya, Reset Progres
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APLIKASI ==================== -->
+  <script>
+    const STORAGE_KEY = 'matriks_cinta_kbc_v1';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbytntzElUb6etRZ307FWWJQ0O2kJlOQBhxRWCixkTLsiQ2FlYgwwcFpIi2LeIboptJ1/exec';
+
+    function defaultState() {
+      return {
+        screen: 'cover',
+        student: { name: '', kelas: '' },
+        avatarId: 'botanis',
+        score: 0,
+        lives: 3,
+        attempts: 0,
+        correctAttempts: 0,
+        completedStations: [],
+        stationScores: {},
+        completedAt: '',
+        startedAt: Date.now(),
+        reflection: '',
+        fontScale: 1,
+        volume: 70,
+        muted: false
+      };
+    }
+
+    function loadState() {
+      const base = defaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        return {
+          ...base,
+          ...parsed,
+          student: { ...base.student, ...(parsed.student || {}) },
+          completedStations: Array.isArray(parsed.completedStations) ? parsed.completedStations : [],
+          stationScores: parsed.stationScores && typeof parsed.stationScores === 'object' ? parsed.stationScores : {}
+        };
+      } catch (e) {
+        return base;
+      }
+    }
+
+    let state = loadState();
+    let audioCtx = null;
+    let storyTimer = null;
+    let currentStationIdx = 0;
+    let currentQuestionIdx = 0;
+    let currentHintCount = 0;
+    let questionAnswered = false;
+
+    const AVATARS = [
+      { id: 'botanis', name: 'Peneliti Botani', emoji: '🌿', role: 'Ahli Data Panen' },
+      { id: 'hidrologi', name: 'Penjelajah Air', emoji: '💧', role: 'Penjaga Telaga' },
+      { id: 'arsitek', name: 'Analis Lab', emoji: '🔬', role: 'Pengamat Ordo' },
+      { id: 'relawan', name: 'Relawan Cinta', emoji: '🤝', role: 'Koordinator Baksos' }
+    ];
+
+    const STATIONS = [
+      {
+        id: 0,
+        posLabel: 'Pos 1',
+        title: 'Gerbang Ordo Telaga',
+        location: 'Telaga Biru',
+        desc: 'Syarat penjumlahan & pengurangan matriks (kesamaan ordo).',
+        questions: [
+          {
+            type: 'mc',
+            context: 'Di sekitar MA Al-Islam Telaga Biru, tim sains mencatat data suhu air pagi ($A$) berordo $2 \\times 3$ dan data suhu sore ($B$) berordo $2 \\times 2$.',
+            question: 'Apakah matriks $A$ dan $B$ dapat dijumlahkan secara langsung?',
+            options: [
+              'Tidak, karena ordonya berbeda ($2 \\times 3 \\neq 2 \\times 2$).',
+              'Ya, karena keduanya memiliki jumlah baris yang sama.',
+              'Ya, hasilnya akan berordo $2 \\times 5$.',
+              'Tidak, karena matriks hanya bisa dikalikan.'
+            ],
+            answer: 0,
+            hints: [
+              'Ingat kembali syarat utama operasi penjumlahan dan pengurangan dua matriks.',
+              'Perhatikan jumlah baris dan kolom pada matriks $A$ ($2 \\times 3$) dan matriks $B$ ($2 \\times 2$).',
+              'Dua matriks dapat dijumlahkan atau dikurangkan hanya jika berordo sama persis.'
+            ],
+            feedbackRight: 'MasyaAllah, tepat sekali! Memahami syarat ordo adalah fondasi cinta pada ketelitian matematika.',
+            feedbackWrong: 'Belum tepat, namun tidak apa-apa! Coba bandingkan kembali banyak kolom pada $A$ (3) dan $B$ (2).'
+          },
+          {
+            type: 'mc',
+            context: 'Kelompok tani di Desa Telaga menyusun matriks stok bibit jagung $P$ berordo $3 \\times 2$ dan matriks distribusi $Q$ berordo $3 \\times 2$.',
+            question: 'Berapakah ordo matriks hasil $P - Q$?',
+            options: [
+              'Ordo $3 \\times 2$',
+              'Ordo $6 \\times 4$',
+              'Ordo $2 \\times 3$',
+              'Tidak terdefinisi'
+            ],
+            answer: 0,
+            hints: [
+              'Cek apakah ordo $P$ dan $Q$ sudah sama.',
+              'Pengurangan matriks tidak mengubah ukuran/ordo matriks.',
+              'Hasil $P - Q$ tetap berordo $3 \\times 2$.'
+            ],
+            feedbackRight: 'Hebat! Ordo hasil operasi penjumlahan/pengurangan selalu sama dengan ordo matriks asalnya.',
+            feedbackWrong: 'Hampir! Ingat bahwa selisih dua matriks berordo $3 \\times 2$ tetap menghasilkan ordo $3 \\times 2$.'
+          }
+        ]
+      },
+      {
+        id: 1,
+        posLabel: 'Pos 2',
+        title: 'Kebun Jagung Gorontalo',
+        location: 'Lahan Binaan',
+        desc: 'Penjumlahan matriks $2 \\times 2$ berbasis data panen.',
+        questions: [
+          {
+            type: 'matrix2x2',
+            op: '+',
+            context: 'Dua petak kebun jagung binaan madrasah mencatat hasil panen (dalam karung) dalam matriks $2 \\times 2$:',
+            matrixA: [[12, 8], [6, 10]],
+            matrixB: [[5, 7], [9, 4]],
+            question: 'Hitunglah matriks hasil $A + B$!',
+            hints: [
+              'Pastikan ordo $A$ dan $B$ sama, yaitu $2 \\times 2$.',
+              'Jumlahkan elemen yang seletak: baris 1 kolom 1 ($12+5$), baris 1 kolom 2 ($8+7$).',
+              'Baris 2 kolom 1 adalah $6+9=15$, dan baris 2 kolom 2 adalah $10+4=14$.'
+            ],
+            feedbackRight: 'Luar biasa! Setiap karung panen terhitung rapi berkat ketelitianmu.',
+            feedbackWrong: 'Tetap semangat! Periksa kembali penjumlahan pada setiap posisi baris dan kolom yang seletak.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        posLabel: 'Pos 3',
+        title: 'Baksos Madrasah',
+        location: 'Pos Logistik',
+        desc: 'Pengurangan matriks $2 \\times 2$ pada penyaluran paket.',
+        questions: [
+          {
+            type: 'matrix2x2',
+            op: '-',
+            context: 'Matriks $S$ menyatakan stok awal paket sembako KBC dan matriks $T$ menyatakan paket yang telah disalurkan:',
+            matrixA: [[24, 18], [15, 20]],
+            matrixB: [[9, 6], [8, 12]],
+            question: 'Hitunglah sisa paket dalam matriks $S - T$!',
+            hints: [
+              'Kedua matriks berordo $2 \\times 2$, sehingga pengurangan dapat dilakukan.',
+              'Kurangkan elemen seletak: $24-9$ dan $18-6$.',
+              'Untuk baris kedua: $15-8=7$ dan $20-12=8$.'
+            ],
+            feedbackRight: 'Barakallahu fiik! Perhitungan sisa logistik kamu akurat dan siap membantu warga.',
+            feedbackWrong: 'Jangan berkecil hati! Coba kurangkan angka di kiri dengan angka di kanan pada posisi yang sama.'
+          }
+        ]
+      },
+      {
+        id: 3,
+        posLabel: 'Pos 4',
+        title: 'Laboratorium Terpadu',
+        location: 'Puncak Ekspedisi',
+        desc: 'Kombinasi penjumlahan & pengurangan matriks.',
+        questions: [
+          {
+            type: 'matrix2x2',
+            op: '+/-',
+            context: 'Tiga catatan indeks kualitas air di stasiun pemantauan berordo $2 \\times 2$:',
+            matrixA: [[10, 14], [7, 11]],
+            matrixB: [[4, 3], [5, 2]],
+            matrixC: [[2, 6], [1, 4]],
+            question: 'Hitunglah hasil operasi $A + B - C$!',
+            hints: [
+              'Kerjakan dari kiri ke kanan: hitung dulu $A + B$.',
+              'Hasil $A + B$ adalah $\\begin{pmatrix} 14 & 17 \\\\ 12 & 13 \\end{pmatrix}$.',
+              'Sekarang kurangkan matriks $C$ dari hasil tersebut.'
+            ],
+            feedbackRight: 'Sempurna! Kamu telah menuntaskan seluruh misi Matriks Cinta dengan penuh dedikasi.',
+            feedbackWrong: 'Bagus sudah mencoba! Coba hitung dulu $A+B$, lalu kurangi setiap elemennya dengan $C$.'
+          }
+        ]
+      }
+    ];
+    async function submitStudentResultToSheet(reflectionText = '') {
+      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.startsWith('GANTI_')) {
+        return { ok: false, reason: 'URL Apps Script belum diatur.' };
+      }
+
+      const cleanReflection = String(reflectionText ?? state.reflection ?? '').trim();
+      state.reflection = cleanReflection;
+      saveState();
+
+      const accuracy = state.attempts > 0
+        ? Math.round((state.correctAttempts / state.attempts) * 100)
+        : 0;
+
+      const durationFormatted = formatDuration(Date.now() - (state.startedAt || Date.now()));
+
+      const payload = {
+        nama: state.student.name || '',
+        kelas: state.student.kelas || '',
+        waktuPengerjaan: `${durationFormatted} (${new Date().toLocaleString('id-ID')})`,
+        durasi: durationFormatted,
+        skor: state.score,
+        akurasi: accuracy,
+        posSelesai: `${state.completedStations.length} / ${STATIONS.length}`,
+        avatar: state.avatarId,
+        refleksi: cleanReflection,
+        status: state.completedStations.length === STATIONS.length ? 'Selesai Semua Pos' : 'Dalam Proses'
+      };
+
+      try {
+        await fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, reason: 'Koneksi terbatas, coba lagi saat sinyal stabil.' };
+      }
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    async function submitReflectionAndSave() {
+      const input = document.getElementById('input-reflection');
+      const msg = document.getElementById('sync-status-msg');
+      const text = (input ? input.value : '').trim();
+
+      if (!state.student.name || !state.student.kelas) {
+        msg.textContent = 'Isi Nama & Kelas terlebih dahulu pada menu Identitas.';
+        msg.className = 'text-xs text-rose-700 font-semibold';
+        return;
+      }
+
+      if (!text) {
+        msg.textContent = 'Tuliskan refleksi singkat sebelum mengirim.';
+        msg.className = 'text-xs text-amber-700 font-semibold';
+        return;
+      }
+
+      msg.textContent = 'Mengirim hasil & refleksi ke Google Spreadsheet...';
+      msg.className = 'text-xs text-indigo-700 font-semibold';
+
+      const res = await submitStudentResultToSheet(text);
+      if (res.ok) {
+        msg.textContent = 'Terkirim! Periksa tab Hasil_Siswa di Spreadsheet.';
+        msg.className = 'text-xs text-emerald-700 font-semibold';
+        playTone('success');
+      } else {
+        msg.textContent = res.reason || 'Gagal mengirim.';
+        msg.className = 'text-xs text-rose-700 font-semibold';
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Abaikan jika penyimpanan penuh
+      }
+    }
+
+    // Web Audio API (tanpa file audio eksternal)
+    function playTone(kind = 'click') {
+      if (state.muted || state.volume <= 0) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const vol = (state.volume / 100) * 0.18;
+
+        if (kind === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.18);
+        } else if (kind === 'softError') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(310, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.2);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(640, audioCtx.currentTime);
+        }
+
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.26);
+      } catch (e) {}
+    }
+
+    function setAudioVolume(val) {
+      state.volume = Number(val);
+      if (state.volume > 0) state.muted = false;
+      saveState();
+      syncAudioUI();
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      saveState();
+      syncAudioUI();
+    }
+
+    function syncAudioUI() {
+      const slider = document.getElementById('audio-volume-slider');
+      const text = document.getElementById('audio-volume-text');
+      const label = document.getElementById('header-volume-label');
+      const btn = document.getElementById('btn-mute-toggle');
+      if (slider) slider.value = state.volume;
+      const displayVal = state.muted ? 'Mute' : `${state.volume}%`;
+      if (text) text.textContent = displayVal;
+      if (label) label.textContent = displayVal;
+      if (btn) btn.textContent = state.muted ? 'Unmute Suara' : 'Mute Suara';
+    }
+
+    function adjustFontSize(delta) {
+      state.fontScale = Math.min(1.32, Math.max(0.84, Number((state.fontScale + delta).toFixed(2))));
+      document.documentElement.style.setProperty('--font-scale', state.fontScale);
+      saveState();
+      typesetMath();
+    }
+
+    function resetFontSize() {
+      state.fontScale = 1;
+      document.documentElement.style.setProperty('--font-scale', 1);
+      saveState();
+      typesetMath();
+    }
+
+    function typesetMath() {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      if (show) typesetMath();
+    }
+
+    function goToScreen(name) {
+      playTone('click');
+      state.screen = name;
+      saveState();
+
+      const screens = ['cover', 'identity', 'welcome', 'menu', 'challenge'];
+      screens.forEach((s) => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) el.classList.toggle('hidden', s !== name);
+      });
+
+      const header = document.getElementById('global-header');
+      header.classList.toggle('hidden', name === 'cover');
+
+      updateHeaderBadge();
+
+      if (name === 'identity') {
+        document.getElementById('input-nama').value = state.student.name || '';
+        document.getElementById('input-kelas').value = state.student.kelas || '';
+      } else if (name === 'welcome') {
+        document.getElementById('welcome-greeting').textContent = `Ahlan wa Sahlan, ${state.student.name || 'Penjelajah'}!`;
+        document.getElementById('welcome-sub').textContent = `Kelas ${state.student.kelas || 'XI'} • Siap menjelajahi operasi matriks di MA Al-Islam Telaga Biru?`;
+      } else if (name === 'menu') {
+        renderMenu();
+        startStoryAnimation();
+      }
+
+      typesetMath();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderBadge() {
+      const badge = document.getElementById('header-student-badge');
+      if (state.student.name) {
+        badge.textContent = `${state.student.name} • ${state.student.kelas || 'Fase F'}`;
+      } else {
+        badge.textContent = 'Fase F • Kelas XI';
+      }
+    }
+
+    function handleIdentitySubmit(e) {
+      e.preventDefault();
+      const nama = document.getElementById('input-nama').value.trim();
+      const kelas = document.getElementById('input-kelas').value.trim();
+      const errEl = document.getElementById('identity-error');
+
+      if (nama.length < 2 || kelas.length < 1) {
+        errEl.textContent = 'Mohon lengkapi nama dan kelas terlebih dahulu ya.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      state.student = { name: nama, kelas };
+      saveState();
+      goToScreen('welcome');
+    }
+
+    function renderMenu() {
+      // Avatars
+      const avatarGrid = document.getElementById('avatar-grid');
+      avatarGrid.innerHTML = AVATARS.map((av) => {
+        const active = state.avatarId === av.id;
+        return `
+          <button
+            onclick="selectAvatar('${av.id}')"
+            class="p-3.5 rounded-2xl border text-left transition ${
+              active
+                ? 'bg-cyan-500/20 border-cyan-400 shadow-lg shadow-cyan-500/15'
+                : 'bg-lab-900/75 border-cyan-400/15 hover:border-cyan-400/40'
+            }"
+          >
+            <div class="text-2xl mb-1.5">${av.emoji}</div>
+            <p class="font-semibold text-xs sm:text-sm text-white">${av.name}</p>
+            <p class="text-[11px] text-cyan-300/80">${av.role}</p>
+          </button>
+        `;
+      }).join('');
+
+      // Stats
+      const completedCount = state.completedStations.length;
+      const accuracy = state.attempts > 0 ? Math.round((state.correctAttempts / state.attempts) * 100) : 0;
+      document.getElementById('stat-score').textContent = state.score;
+      document.getElementById('stat-lives').textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🤍';
+      document.getElementById('stat-completed').textContent = `${completedCount} / ${STATIONS.length}`;
+      document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+
+      const certBtn = document.getElementById('btn-open-cert-menu');
+      certBtn.disabled = completedCount < STATIONS.length;
+
+      // Map stations
+      const mapGrid = document.getElementById('map-stations-grid');
+      mapGrid.innerHTML = STATIONS.map((st, idx) => {
+        const isDone = state.completedStations.includes(st.id);
+        const isUnlocked = idx === 0 || state.completedStations.includes(idx - 1) || isDone;
+        return `
+          <div class="rounded-2xl p-4 border flex flex-col justify-between transition ${
+            isDone
+              ? 'bg-emerald-950/60 border-emerald-400/50'
+              : isUnlocked
+              ? 'bg-lab-900/90 border-cyan-400/45 hover:border-cyan-300'
+              : 'bg-lab-950/60 border-slate-700/60 opacity-70'
+          }">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                  isDone ? 'bg-emerald-400/20 text-emerald-300' : 'bg-cyan-400/20 text-cyan-300'
+                }">${st.posLabel}</span>
+                <span class="text-xs text-slate-400">${st.location}</span>
+              </div>
+              <h3 class="font-display font-bold text-base text-white">${st.title}</h3>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">${st.desc}</p>
+            </div>
+            <button
+              ${isUnlocked ? `onclick="openStation(${idx})"` : 'disabled'}
+              class="mt-4 w-full py-2.5 rounded-xl text-xs sm:text-sm font-display font-bold transition ${
+                isDone
+                  ? 'bg-emerald-400/20 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-400/30'
+                  : isUnlocked
+                  ? 'bg-gradient-to-r from-cyan-400 to-indigo-500 text-lab-950 hover:brightness-105'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }"
+            >
+              ${isDone ? 'Ulangi Pos' : isUnlocked ? 'Masuk Pos' : 'Terkunci'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAvatar(id) {
+      playTone('click');
+      state.avatarId = id;
+      saveState();
+      renderMenu();
+      updateStoryAvatar();
+    }
+
+    function updateStoryAvatar() {
+      const av = AVATARS.find((a) => a.id === state.avatarId) || AVATARS[0];
+      const badge = document.getElementById('story-avatar-badge');
+      if (badge) badge.textContent = av.emoji;
+    }
+
+    function getStoryText() {
+      const nama = state.student.name || 'Penjelajah';
+      return `Halo ${nama}! Musim ini warga sekitar Telaga Biru dan petani jagung Gorontalo membutuhkan bantuan analisis data. Setiap catatan panen, debit air, dan logistik baksos tersimpan dalam tabel matriks. Mari selesaikan 4 pos tantangan dengan penuh cinta dan ketelitian!`;
+    }
+
+    function startStoryAnimation() {
+      updateStoryAvatar();
+      if (storyTimer) clearInterval(storyTimer);
+      const el = document.getElementById('story-animated-text');
+      const full = getStoryText();
+      el.textContent = '';
+      let i = 0;
+      storyTimer = setInterval(() => {
+        el.textContent += full.charAt(i);
+        i++;
+        if (i >= full.length) {
+          clearInterval(storyTimer);
+          storyTimer = null;
+        }
+      }, 22);
+    }
+
+    function skipStoryAnimation() {
+      if (storyTimer) clearInterval(storyTimer);
+      document.getElementById('story-animated-text').textContent = getStoryText();
+    }
+
+    function replayStoryIntro() {
+      playTone('click');
+      startStoryAnimation();
+    }
+
+    function openStation(stationIdx) {
+      playTone('click');
+      if (state.lives <= 0) {
+        state.lives = 3;
+        saveState();
+      }
+      currentStationIdx = stationIdx;
+      currentQuestionIdx = 0;
+      goToScreen('challenge');
+      renderQuestion();
+    }
+
+    function renderMatrixDisplay(label, mat) {
+      return `
+        <div class="inline-flex flex-col items-center">
+          <span class="text-xs text-cyan-300 font-semibold mb-1">Matriks ${label}</span>
+          <div class="flex items-center">
+            <div class="matrix-bracket-left h-full py-2 px-1"></div>
+            <div class="grid grid-cols-2 gap-2 px-2.5 py-1.5 text-sm sm:text-base font-bold text-white">
+              ${mat.flat().map((n) => `<span class="w-7 text-center">${n}</span>`).join('')}
+            </div>
+            <div class="matrix-bracket-right h-full py-2 px-1"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestion() {
+      const station = STATIONS[currentStationIdx];
+      const q = station.questions[currentQuestionIdx];
+      questionAnswered = false;
+      currentHintCount = 0;
+
+      document.getElementById('challenge-pos-badge').textContent = `${station.posLabel} • Soal ${currentQuestionIdx + 1}/${station.questions.length}`;
+      document.getElementById('challenge-lives').textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🤍';
+      document.getElementById('challenge-score').textContent = `${state.score} Poin`;
+      document.getElementById('challenge-title').textContent = station.title;
+      document.getElementById('challenge-context').textContent = q.context;
+
+      const qArea = document.getElementById('challenge-question-area');
+      let matricesHtml = '';
+      if (q.type === 'matrix2x2') {
+        matricesHtml = `
+          <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 my-4 p-4 rounded-2xl bg-lab-950/80 border border-cyan-400/20">
+            ${renderMatrixDisplay('A', q.matrixA)}
+            <span class="text-2xl font-bold text-cyan-300">${q.op === '-' ? '−' : '+'}</span>
+            ${renderMatrixDisplay('B', q.matrixB)}
+            ${q.matrixC ? `<span class="text-2xl font-bold text-cyan-300">−</span>${renderMatrixDisplay('C', q.matrixC)}` : ''}
+          </div>
+        `;
+      }
+      qArea.innerHTML = `${matricesHtml}<p class="text-base sm:text-lg font-semibold text-cyan-100">${q.question}</p>`;
+
+      const ansArea = document.getElementById('challenge-answer-area');
+      if (q.type === 'mc') {
+        ansArea.innerHTML = `
+          <div class="grid grid-cols-1 gap-2.5">
+            ${q.options.map((opt, idx) => `
+              <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-lab-900/80 border border-cyan-400/20 hover:border-cyan-400/60 cursor-pointer transition">
+                <input type="radio" name="mc-answer" value="${idx}" class="mt-1 accent-cyan-400" />
+                <span class="text-sm sm:text-base text-slate-100">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        ansArea.innerHTML = `
+          <div class="flex flex-col items-center">
+            <p class="text-xs text-cyan-300 mb-2 font-semibold">Isi Matriks Hasil (2 × 2)</p>
+            <div class="flex items-center">
+              <div class="matrix-bracket-left py-3 px-1.5"></div>
+              <div class="grid grid-cols-2 gap-2.5 px-3 py-2">
+                ${[0, 1, 2, 3].map((i) => `
+                  <input
+                    id="mat-cell-${i}"
+                    type="number"
+                    placeholder="0"
+                    class="w-16 sm:w-20 h-12 text-center rounded-xl bg-lab-950 border border-cyan-400/40 text-white font-bold text-base focus:outline-none focus:border-cyan-300"
+                  />
+                `).join('')}
+              </div>
+              <div class="matrix-bracket-right py-3 px-1.5"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('hint-counter').textContent = `0/${q.hints.length}`;
+      document.getElementById('hint-list').innerHTML = '';
+      document.getElementById('challenge-feedback').classList.add('hidden');
+      document.getElementById('btn-check-answer').classList.remove('hidden');
+      document.getElementById('btn-next-question').classList.add('hidden');
+
+      typesetMath();
+    }
+
+    function revealNextHint() {
+      const q = STATIONS[currentStationIdx].questions[currentQuestionIdx];
+      if (currentHintCount >= q.hints.length) return;
+      playTone('click');
+      const li = document.createElement('li');
+      li.innerHTML = q.hints[currentHintCount];
+      document.getElementById('hint-list').appendChild(li);
+      currentHintCount++;
+      document.getElementById('hint-counter').textContent = `${currentHintCount}/${q.hints.length}`;
+      typesetMath();
+    }
+
+    function computeExpectedMatrix(q) {
+      const a = q.matrixA;
+      const b = q.matrixB;
+      const c = q.matrixC;
+      return [0, 1].map((r) =>
+        [0, 1].map((col) => {
+          if (q.op === '+') return a[r][col] + b[r][col];
+          if (q.op === '-') return a[r][col] - b[r][col];
+          return a[r][col] + b[r][col] - (c ? c[r][col] : 0);
+        })
+      );
+    }
+
+    function checkChallengeAnswer() {
+      if (questionAnswered) return;
+      const station = STATIONS[currentStationIdx];
+      const q = station.questions[currentQuestionIdx];
+      const fb = document.getElementById('challenge-feedback');
+
+      let isCorrect = false;
+      if (q.type === 'mc') {
+        const checked = document.querySelector('input[name="mc-answer"]:checked');
+        if (!checked) {
+          fb.className = 'mt-5 rounded-2xl p-4 border text-sm bg-amber-500/15 border-amber-400/40 text-amber-200';
+          fb.textContent = 'Silakan pilih salah satu jawaban terlebih dahulu ya.';
+          fb.classList.remove('hidden');
+          return;
+        }
+        isCorrect = Number(checked.value) === q.answer;
+      } else {
+        const expected = computeExpectedMatrix(q).flat();
+        const userVals = [0, 1, 2, 3].map((i) => Number(document.getElementById(`mat-cell-${i}`).value));
+        isCorrect = expected.every((val, idx) => userVals[idx] === val);
+      }
+
+      state.attempts++;
+      if (isCorrect) {
+        questionAnswered = true;
+        state.correctAttempts++;
+        const earned = Math.max(15, 30 - currentHintCount * 5);
+        state.score += earned;
+        state.stationScores[station.id] = (state.stationScores[station.id] || 0) + earned;
+        playTone('success');
+
+        fb.className = 'mt-5 rounded-2xl p-4 border text-sm bg-emerald-500/15 border-emerald-400/40 text-emerald-100';
+        fb.innerHTML = `<strong>+${earned} Poin!</strong> ${q.feedbackRight}`;
+        fb.classList.remove('hidden');
+
+        document.getElementById('btn-check-answer').classList.add('hidden');
+        document.getElementById('btn-next-question').classList.remove('hidden');
+      } else {
+        state.lives = Math.max(0, state.lives - 1);
+        playTone('softError');
+
+        fb.className = 'mt-5 rounded-2xl p-4 border text-sm bg-rose-500/15 border-rose-400/40 text-rose-100';
+        fb.innerHTML = `${q.feedbackWrong} ${state.lives === 0 ? 'Nyawa habis—kamu bisa memakai petunjuk lalu mencoba lagi dengan semangat baru!' : ''}`;
+        fb.classList.remove('hidden');
+
+        if (state.lives === 0) {
+          state.lives = 3;
+        }
+      }
+
+      document.getElementById('challenge-lives').textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🤍';
+      document.getElementById('challenge-score').textContent = `${state.score} Poin`;
+      saveState();
+    }
+
+    function nextQuestionOrFinish() {
+      const station = STATIONS[currentStationIdx];
+      if (currentQuestionIdx + 1 < station.questions.length) {
+        currentQuestionIdx++;
+        renderQuestion();
+      } else {
+        if (!state.completedStations.includes(station.id)) {
+          state.completedStations.push(station.id);
+        }
+        if (state.completedStations.length === STATIONS.length && !state.completedAt) {
+          state.completedAt = new Date().toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+          });
+        }
+        saveState();
+        submitStudentResultToSheet(state.reflection);
+        goToScreen('menu');
+        if (state.completedStations.length === STATIONS.length) {
+          openCertificateModal();
+        }
+      }
+    }
+
+    function openProgressModal() {
+      document.getElementById('prog-student-name').textContent = state.student.name || 'Siswa MA Al-Islam Telaga Biru';
+      document.getElementById('prog-student-class').textContent = `Kelas: ${state.student.kelas || 'Fase F / XI'} • ${new Date().toLocaleDateString('id-ID')}`;
+      document.getElementById('prog-score').textContent = state.score;
+      const durBadge = document.getElementById('prog-duration-badge');
+      if (durBadge) {
+        durBadge.textContent = `Waktu: ${formatDuration(Date.now() - (state.startedAt || Date.now()))}`;
+      }
+      const reflInput = document.getElementById('input-reflection');
+      if (reflInput) reflInput.value = state.reflection || '';
+      const msg = document.getElementById('sync-status-msg');
+      if (msg) {
+        msg.textContent = 'Siap dikirim ke database kelas.';
+        msg.className = 'text-xs text-slate-600';
+      }
+
+      const list = document.getElementById('prog-stations-list');
+      list.innerHTML = STATIONS.map((st) => {
+        const done = state.completedStations.includes(st.id);
+        const pts = state.stationScores[st.id] || 0;
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200">
+            <div>
+              <p class="font-bold text-slate-900">${st.posLabel}: ${st.title}</p>
+              <p class="text-xs text-slate-500">${done ? 'Selesai' : 'Belum selesai'}</p>
+            </div>
+            <span class="font-bold text-indigo-700">${pts} Poin</span>
+          </div>
+        `;
+      }).join('');
+
+      toggleModal('modal-progress', true);
+    }
+
+    async function exportProgressPDF() {
+      const card = document.getElementById('progress-report-card');
+      try {
+        const canvas = await html2canvas(card, { scale: 2, backgroundColor: '#f8fafc' });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const w = pdf.internal.pageSize.getWidth() - 20;
+        const h = (canvas.height * w) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 10, 15, w, h);
+        pdf.save(`Progres-Matriks-${(state.student.name || 'Siswa').replace(/\s+/g, '-')}.pdf`);
+      } catch (e) {
+        window.print();
+      }
+    }
+
+    function openCertificateModal() {
+      const unlocked = state.completedStations.length >= STATIONS.length;
+      document.getElementById('cert-locked-msg').classList.toggle('hidden', unlocked);
+      document.getElementById('certificate-canvas-area').classList.toggle('hidden', !unlocked);
+      document.getElementById('cert-actions').classList.toggle('hidden', !unlocked);
+
+      if (unlocked) {
+        const accuracy = state.attempts > 0 ? Math.round((state.correctAttempts / state.attempts) * 100) : 100;
+        document.getElementById('cert-student-name').textContent = state.student.name || 'Penjelajah Matriks';
+        document.getElementById('cert-student-class').textContent = `Kelas ${state.student.kelas || 'XI'} • MA Al-Islam Telaga Biru`;
+        document.getElementById('cert-score').textContent = state.score;
+        document.getElementById('cert-accuracy').textContent = `${accuracy}%`;
+        document.getElementById('cert-date').textContent = state.completedAt || new Date().toLocaleDateString('id-ID');
+      }
+
+      toggleModal('modal-certificate', true);
+    }
+
+    async function downloadCertificate(format) {
+      const area = document.getElementById('certificate-canvas-area');
+      try {
+        const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#f8fafc' });
+        const safeName = (state.student.name || 'Siswa').replace(/\s+/g, '-');
+        if (format === 'png') {
+          const link = document.createElement('a');
+          link.download = `Sertifikat-Matriks-Cinta-${safeName}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        } else {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF('l', 'mm', 'a4');
+          const w = pdf.internal.pageSize.getWidth() - 20;
+          const h = (canvas.height * w) / canvas.width;
+          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 15, w, h);
+          pdf.save(`Sertifikat-Matriks-Cinta-${safeName}.pdf`);
+        }
+      } catch (e) {
+        // Fallback diam-diam jika offline
+      }
+    }
+
+    function confirmResetProgress() {
+      const student = { ...state.student };
+      const fontScale = state.fontScale;
+      const volume = state.volume;
+      const muted = state.muted;
+      state = { ...defaultState(), student, fontScale, volume, muted };
+      saveState();
+      toggleModal('modal-reset', false);
+      updateHeaderBadge();
+      renderMenu();
+      playTone('click');
+    }
+
+    // Inisialisasi Splash Screen
+    window.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.setProperty('--font-scale', state.fontScale || 1);
+      syncAudioUI();
+      updateHeaderBadge();
+
+      const bar = document.getElementById('splash-progress');
+      const status = document.getElementById('splash-status');
+      let p = 0;
+
+      const timer = setInterval(() => {
+        p += 20;
+        bar.style.width = `${p}%`;
+        if (p === 40) status.textContent = 'Memuat notasi MathJax & peta Telaga Biru...';
+        if (p === 80) status.textContent = 'Menyiapkan pendamping KBC...';
+        if (p >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            const splash = document.getElementById('screen-splash');
+            splash.classList.add('opacity-0');
+            setTimeout(() => {
+              splash.classList.add('hidden');
+              goToScreen('cover');
+            }, 450);
+          }, 250);
+        }
+      }, 180);
+    });
+  </script>
+</body>
+</html>
